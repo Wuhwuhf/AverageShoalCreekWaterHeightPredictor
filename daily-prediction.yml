@@ -1,0 +1,70 @@
+name: Daily water height prediction
+
+on:
+  schedule:
+    #runs every day at 6:17 AM Central cause 00:00 is BUST
+    - cron: '17 12 * * *'
+  #so i can run by hand if needed
+  workflow_dispatch:
+
+permissions:
+  #needs to be able to wrtie to commit new predictions
+  contents: write
+
+concurrency:
+  group: daily-prediction
+  #makes it so it doesnt get canceled if run twice accidently
+  cancel-in-progress: false
+
+jobs:
+  #its 1 job
+  predict:
+    #github gives it a "new computer" for each test
+    runs-on: ubuntu-latest
+    #doesnt let it run for more than a hour
+    timeout-minutes: 60
+
+    #what it does in order
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install packages
+        run: pip install -r requirements.txt
+
+      # downloads current year (other years are in cashe)
+      - name: Get current year
+        id: year
+        run: echo "year=$(date -u +%Y)" >> "$GITHUB_OUTPUT"
+
+        #keeps the cashe from prev runs
+      - name: Restore USGS data cache
+        uses: actions/cache@v4
+        with:
+          path: cache
+          key: usgs-cache-${{ steps.year.outputs.year }}
+          restore-keys: |
+            usgs-cache-
+
+        #actually does the prediction part
+      - name: Run prediction
+        run: python predict.py
+
+        #commits new preditions, makes it say it was from bot, deletes old ones, ect...
+      - name: Commit new predictions
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A predictions
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Predictions for $(date -u +%Y-%m-%d)"
+            git push
+          fi
