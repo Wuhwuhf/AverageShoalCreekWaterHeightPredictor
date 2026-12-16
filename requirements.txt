@@ -1,0 +1,4 @@
+pandas
+dataretrieval
+openmeteo-requests
+xgboost
