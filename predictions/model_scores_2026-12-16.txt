@@ -9,3 +9,4 @@ Predicted rows: 2016
 5d ahead  Train R^2 0.5181  Test R^2 0.3900
 6d ahead  Train R^2 0.5083  Test R^2 0.3271
 7d ahead  Train R^2 0.4956  Test R^2 0.2700
+8d ahead  Train R^2 0.4902  Test R^2 0.2328
