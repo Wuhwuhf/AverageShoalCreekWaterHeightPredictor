@@ -245,14 +245,19 @@ df = df.sort_values('DATE').reset_index(drop=True)
 #Group 6: Create XGboost model to predict WaterHeight
 #only predict rows after last value not missing data
 last_obs = df.loc[df['WaterHeight'].notna(), 'DATE'].max()
-to_predict = df[df['DATE'] > last_obs]
+pred_start = pd.Timestamp(date.today())
+pred_end = pred_start + pd.Timedelta(days=7)
+to_predict = df[(df['DATE'] > last_obs) & (df['DATE'] < pred_end)]
+
+#sets variable for later (pretty much always 8 days)
+max_h = int(-(-(pred_end - last_obs) // pd.Timedelta(days=1)))
 
 #create prediction list
 preds = {}
 scores = []
 
 #checks how well it can predict the next 7 days
-for h in range(1, 8):
+for h in range(1, max_h + 1):
     #make water height values for XG boost (288 is how many rows per day)
     df['YesterdaysWaterHeight'] = df['WaterHeight'].shift(288*h)
 
@@ -307,7 +312,13 @@ for old in glob.glob(os.path.join(PREDICTIONS_DIR, '*')):
         os.remove(old)
 
 #only keep the predicted rows (not the whole history)
-out = df.loc[list(preds), ['DATE', 'WaterHeight']].rename(columns={'WaterHeight': 'PredictedWaterHeight'})
+out = df[(df['DATE'] >= pred_start) & (df['DATE'] < pred_end)][['DATE', 'WaterHeight']].copy()
+
+#removes values that already exist today (makes it messy otherwise)
+out['Source'] = 'observed'
+out.loc[out.index.isin(list(preds)), 'Source'] = 'predicted'
+
+#sorts by date
 out = out.sort_values('DATE')
 
 today = date.today().isoformat()
