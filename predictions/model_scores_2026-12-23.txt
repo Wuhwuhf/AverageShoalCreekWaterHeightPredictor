@@ -1,0 +1,12 @@
+Run date: 2026-12-23
+Last observed water height: 2026-12-22 18:00:00
+Predicted rows: 2016
+
+1d ahead  Train R^2 0.6361  Test R^2 0.6696
+2d ahead  Train R^2 0.5865  Test R^2 0.5535
+3d ahead  Train R^2 0.5511  Test R^2 0.5170
+4d ahead  Train R^2 0.5302  Test R^2 0.4620
+5d ahead  Train R^2 0.5174  Test R^2 0.3883
+6d ahead  Train R^2 0.5080  Test R^2 0.3215
+7d ahead  Train R^2 0.4957  Test R^2 0.2709
+8d ahead  Train R^2 0.4923  Test R^2 0.2290
